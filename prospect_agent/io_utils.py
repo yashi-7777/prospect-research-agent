@@ -8,7 +8,7 @@ import urllib.request
 OUT_COLUMNS = [
     "company", "website", "lead_score", "tier", "industry", "company_summary",
     "cpg_relevance", "company_size", "decision_makers", "recent_news",
-    "pain_points", "outreach_hook", "email_subject", "email_body", "sources", "error",
+    "pain_points", "contacts", "outreach_hook", "email_subject", "email_body", "sources", "notes", "error",
 ]
 
 
@@ -35,7 +35,7 @@ def read_companies(source: str) -> list[dict]:
 
 def flatten(result: dict) -> dict:
     out = {c: result.get(c, "") for c in OUT_COLUMNS}
-    for key in ("decision_makers", "recent_news", "pain_points", "sources"):
+    for key in ("decision_makers", "recent_news", "pain_points", "contacts", "sources"):
         val = result.get(key) or []
         out[key] = " | ".join(val) if isinstance(val, list) else str(val)
     return out

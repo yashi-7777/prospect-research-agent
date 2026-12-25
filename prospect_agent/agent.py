@@ -18,9 +18,16 @@ async def _run_researcher(query: str, prompt: str) -> tuple[str, list[str]]:
     return reply, list(researcher.get_source_urls())
 
 
-async def research_prospect(company: str, website: str = "", retries: int = 2) -> dict:
-    """Return a brief dict. Never raises: failures come back in the 'error' key."""
+async def research_prospect(company: str, website: str = "", retries: int = 2, mode: str = "lite") -> dict:
+    """Return a brief dict. Never raises: failures come back in the 'error' key.
+
+    mode='lite' needs no API key (rules); mode='ai' uses GPT Researcher + an LLM key.
+    """
     load_env()
+    if mode == "lite":
+        from .lite import research_prospect_lite_async
+
+        return await research_prospect_lite_async(company, website)
     apply_free_defaults()
     site_hint = f"(website: {website})" if website else ""
     query = (

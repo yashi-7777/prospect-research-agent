@@ -49,7 +49,7 @@ def test_research_prospect_success(monkeypatch):
         return GOOD, ["https://a.com", "https://b.com"]
 
     monkeypatch.setattr(agent, "_run_researcher", fake)
-    res = asyncio.run(agent.research_prospect("Parle", "parle.com"))
+    res = asyncio.run(agent.research_prospect("Parle", "parle.com", mode="ai"))
     assert res["lead_score"] == 7.5 and res["tier"] == "Hot" and not res["error"]
     assert res["sources"] == ["https://a.com", "https://b.com"]
 
@@ -63,7 +63,7 @@ def test_research_prospect_returns_error_not_exception(monkeypatch):
 
     monkeypatch.setattr(agent, "_run_researcher", boom)
     monkeypatch.setattr(agent.asyncio, "sleep", no_sleep)
-    res = asyncio.run(agent.research_prospect("X", retries=1))
+    res = asyncio.run(agent.research_prospect("X", retries=1, mode="ai"))
     assert "rate limited" in res["error"]
 
 

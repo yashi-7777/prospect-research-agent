@@ -15,11 +15,11 @@ from .agent import research_prospect
 from .io_utils import read_companies, write_csv
 
 
-async def run(rows: list[dict], delay: float) -> list[dict]:
+async def run(rows: list[dict], delay: float, mode: str = "lite") -> list[dict]:
     results = []
     for i, row in enumerate(rows, 1):
         print(f"[{i}/{len(rows)}] {row['company']} ...", flush=True)
-        res = await research_prospect(row["company"], row.get("website", ""))
+        res = await research_prospect(row["company"], row.get("website", ""), mode=mode)
         status = res["error"] or f"score {res['lead_score']} ({res['tier']})"
         print(f"    -> {status}", flush=True)
         results.append(res)
@@ -34,7 +34,8 @@ def main(argv=None) -> int:
     p.add_argument("--website", default="", help="website for --company")
     p.add_argument("--input", help="CSV path or Google Sheet CSV-export URL (columns: company, website)")
     p.add_argument("--output", default="prospect_briefs.csv")
-    p.add_argument("--delay", type=float, default=15.0, help="seconds between companies")
+    p.add_argument("--mode", choices=["lite", "ai"], default="lite", help="lite = no key (rules); ai = GPT Researcher + LLM key")
+    p.add_argument("--delay", type=float, default=5.0, help="seconds between companies")
     args = p.parse_args(argv)
 
     if args.company:
@@ -48,7 +49,7 @@ def main(argv=None) -> int:
         return 1
 
     start = time.time()
-    results = asyncio.run(run(rows, args.delay))
+    results = asyncio.run(run(rows, args.delay, args.mode))
     write_csv(results, args.output)
     print(f"saved {len(results)} briefs to {args.output} in {time.time() - start:.0f}s")
     if len(rows) == 1:

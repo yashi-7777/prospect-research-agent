@@ -1,0 +1,3 @@
+# Optional: only for --mode ai (needs a free Gemini key or a local model)
+-r requirements.txt
+gpt-researcher>=0.17
